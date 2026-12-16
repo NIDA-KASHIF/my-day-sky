@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Day Sky</title>
+<meta name="description" content="The next prayer, the weather, your steps and today's tasks on one screen. Free, with no account.">
+<meta name="theme-color" content="#CBE6FF">
+<meta property="og:title" content="My Day Sky">
+<meta property="og:description" content="The next prayer, the weather, your steps and today's tasks on one screen.">
+<meta property="og:image" content="https://nida-kashif.github.io/my-day-sky/icon-512.png">
+<meta name="apple-mobile-web-app-title" content="My Day Sky">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="wrap top">
+  <button id="place" class="plain" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span id="placeName"></span></button>
+  <span class="right">
+    <button id="color" class="plain icon" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 1.6-2.2-.5-1.5.3-2.8 2-2.8H18a3 3 0 0 0 3-3c0-5.5-4-10-9-10Z"/><path d="M7.5 12h.01M9.5 7.8h.01M14.5 7.8h.01"/></svg></button>
+    <button id="open" class="plain icon" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.5"/><circle cx="8" cy="17" r="2.5"/></svg></button>
+  </span>
+</header>
+<main>
+  <section class="wrap hero" aria-labelledby="next">
+    <div><p>Next prayer</p><h1 id="next"></h1><p class="when"><b id="nextAt"></b> in <b id="left" class="num"></b></p><p id="date"></p></div>
+    <button id="temp" class="plain" type="button"></button>
+  </section>
+  <section class="sky" aria-label="Today's prayer times">
+    <svg id="curve" aria-hidden="true"></svg>
+    <ol id="prayers" class="wrap num"></ol>
+  </section>
+  <div class="wrap cols">
+    <section aria-labelledby="tasksT">
+      <h2 id="tasksT">Today's tasks</h2>
+      <form id="addTask"><input id="task" maxlength="200" autocomplete="off" placeholder="Add a task" aria-label="New task"><button class="round" aria-label="Add task"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></form>
+      <ul id="tasks"></ul><p id="noTasks" class="soft">No tasks yet. Add your first one above.</p>
+    </section>
+    <section aria-labelledby="stepsT">
+      <h2 id="stepsT">Steps</h2>
+      <p class="count"><b id="steps" class="num"></b> <span id="goalText"></span></p>
+      <div class="bar"><i id="bar"></i></div>
+      <form id="setSteps"><input id="stepIn" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="Steps" aria-label="Today's total steps"><button class="pill">Save</button><button id="plus" class="pill" type="button" aria-label="Add 500 steps">+500</button></form>
+      <div id="week" role="img"></div>
+    </section>
+    <section aria-labelledby="daysT">
+      <h2 id="daysT">Next days</h2>
+      <ul id="days" class="num"></ul><p id="weatherNote" class="soft"></p>
+    </section>
+  </div>
+</main>
+<footer class="wrap">
+  <p id="estimated" hidden>Some prayer times here are estimates, because the sun sets late or the sky stays light at this time of year.</p>
+  <button id="install" class="pill solid" type="button">Install the app</button>
+  <p>Prayer times are calculated and can differ by a few minutes, so follow your local mosque. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. Your tasks and steps stay on this device.</p>
+</footer>
+
+<dialog autofocus tabindex="-1" id="cityBox" aria-labelledby="cityT"><div class="box">
+  <header><h2 id="cityT">Choose your city</h2><button class="plain icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <form id="cityForm"><input id="city" type="search" autocomplete="off" placeholder="City name" aria-label="City name"><button class="pill solid">Search</button></form>
+  <button id="locate" class="pill" type="button">Use my location</button>
+  <p id="cityNote" class="soft" role="status"></p><ul id="found"></ul>
+</div></dialog>
+
+<dialog autofocus tabindex="-1" id="setBox" aria-labelledby="setT"><div class="box">
+  <header><h2 id="setT">Settings</h2><button class="plain icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <fieldset><legend>Color</legend><div id="swatches"></div></fieldset>
+  <label>Prayer calculation<select id="method"></select></label>
+  <label>Asr time<select id="asr"><option value="1">Hanafi (later)</option><option value="0">Shafi'i, Maliki, Hanbali (earlier)</option></select></label>
+  <label>Clock<select id="clock"><option value="12">12 hours</option><option value="24">24 hours</option></select></label>
+  <label>Temperature<select id="unit"><option value="C">Celsius</option><option value="F">Fahrenheit</option></select></label>
+  <label>Daily step goal<input id="goal" inputmode="numeric" maxlength="6"></label>
+</div></dialog>
+
+<dialog autofocus tabindex="-1" id="helpBox" aria-labelledby="helpT"><div class="box">
+  <header><h2 id="helpT">Install My Day Sky</h2><button class="plain icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <p><b>Android:</b> in Chrome, open the ⋮ menu, then tap Add to Home screen or Install app.</p>
+  <p><b>iPhone or iPad:</b> in Safari, tap Share, then Add to Home Screen.</p>
+  <p>If you opened this link inside WhatsApp or Instagram, open it in your browser first.</p>
+</div></dialog>
+<script src="prayers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

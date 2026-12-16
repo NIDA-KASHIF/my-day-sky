@@ -1,0 +1,10 @@
+{
+  "id": "/my-day-sky/", "name": "My Day Sky", "short_name": "My Day Sky",
+  "description": "The next prayer, the weather, your steps and today's tasks on one screen.",
+  "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#CBE6FF", "theme_color": "#CBE6FF",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
