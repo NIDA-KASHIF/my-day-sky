@@ -1,0 +1,5 @@
+{"harness": "2.0", "platform": "android", "name": "My Day Sky",
+"look": {"level": 2, "style": "Temperature curve", "move": "curve", "idea": "Next prayer, the sky, my steps, my tasks", "hero": "The next prayer, over the curve of the day's temperature", "archetype": "chart", "palette": "sky", "type": "default, bold hero"},
+"hosts": ["api.open-meteo.com"], "connector": null,
+"input": {"action": "add", "hint": "A task, or your step count", "sample": "Buy cotton yarn", "share": true},
+"updates": [{"kind": "clock", "origin": "inferred", "every": "second"}, {"kind": "clock", "origin": "inferred", "every": 60}, {"kind": "poll", "origin": "inferred", "minutes": 60}]}
