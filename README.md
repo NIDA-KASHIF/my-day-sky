@@ -9,6 +9,8 @@ The next prayer, the weather, steps and today's tasks on one screen. Free, with 
 
 Choose your own city, prayer calculation method, Asr time, color and units. Steps are typed in by hand. Tasks and steps stay on the device. Weather comes from [Open-Meteo](https://open-meteo.com) and needs internet. Prayer times are calculated and can differ from a local mosque by a few minutes.
 
+The sky moves with the weather: rain, snow, clouds, fog, or stars on a clear night. Motion is off for anyone who has "reduce motion" turned on.
+
 The web app's files are in `docs/`.
 
 ## The original Claude widget

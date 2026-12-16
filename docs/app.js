@@ -44,10 +44,10 @@ function sky(c, light) {
 }
 
 // LOOK
-const darkQ = matchMedia("(prefers-color-scheme: dark)");
+const calm = matchMedia("(prefers-reduced-motion: reduce)"), darkQ = matchMedia("(prefers-color-scheme: dark)");
 function paint() {
   const c = COLORS[S.color] || COLORS[0], dark = c.dark || darkQ.matches, t = dark ? c.night : c.day, r = document.documentElement;
-  for (const [k, v] of Object.entries({ solid: t.ground, rim: t.line, box2: t.box, halo: t.band, ...t, moon: dark ? "#EDE3C2" : c.glass ? "#4B3AA6" : t.accent, sunInk: dark ? "#FFC23D" : "#E08A00" })) r.style.setProperty("--" + k, v);
+  for (const [k, v] of Object.entries({ solid: t.ground, rim: t.line, box2: t.box, halo: t.band, ...t, flake: dark ? "#FFFFFF" : t.accent === "#1F2F8F" ? "#FFFFFF" : t.line, moon: dark ? "#EDE3C2" : c.glass ? "#4B3AA6" : t.accent, sunInk: dark ? "#FFC23D" : "#E08A00" })) r.style.setProperty("--" + k, v);
   r.style.colorScheme = dark ? "dark" : "light"; r.classList.toggle("dark", dark); r.classList.toggle("glass", !!c.glass);
   document.querySelector("meta[name=theme-color]").content = c.glass ? (dark ? "#0A3A72" : "#7CC4FF") : t.ground;
   $("color").setAttribute("aria-label", "Change color, now " + c.name);
@@ -69,8 +69,25 @@ function curve() {
   if (light) ball.push(svg("circle", { class: "halo", cx: sx, cy: sy, r: 40, fill: "url(#sunGlow)" }), svg("g", { class: "rays" }, ...Array.from({ length: 8 }, (_, i) => { const a = i * Math.PI / 4; return svg("line", { x1: sx + 17 * Math.cos(a), y1: sy + 17 * Math.sin(a), x2: sx + 23 * Math.cos(a), y2: sy + 23 * Math.sin(a), stroke: "#FFC23D", "stroke-width": 3, "stroke-linecap": "round" }); })), svg("circle", { cx: sx, cy: sy, r: 13, fill: "#FFC23D" }));
   else ball.push(svg("circle", { cx: sx, cy: sy, r: 19, fill: "var(--halo)" }), svg("circle", { cx: sx, cy: sy, r: 14, fill: "#EDE3C2" }), svg("circle", { cx: sx - 4, cy: sy - 3, r: 3, fill: "#CFC39B" }), svg("circle", { cx: sx + 4, cy: sy + 4, r: 2, fill: "#CFC39B" }));
   box.replaceChildren(svg("defs", {}, svg("radialGradient", { id: "sunGlow" }, ...[[0, .9], [.45, .45], [1, 0]].map(([o, a]) => svg("stop", { offset: o, "stop-color": "#FFC23D", "stop-opacity": a })))),
-    svg("path", { d: d + `V${H}H0Z`, fill: "var(--band)" }), svg("path", { d, fill: "none", stroke: document.documentElement.classList.contains("glass") ? "var(--rim)" : "none", "stroke-width": 3 }), ...ball,
-    ...P.map(q => { const [cx, cy] = spot(q.at), on = q.at === next.at; return svg("circle", { cx, cy, r: on ? 7 : 5.5, fill: on ? "#FFC23D" : "var(--mark)", stroke: "var(--halo)", "stroke-width": 3 }); }));
+    svg("path", { class: "swell", d: d + `V${H}H0Z`, fill: "var(--band)" }), svg("path", { class: "swell two", d: d + `V${H}H0Z`, fill: "var(--band)" }), svg("path", { d: d + `V${H}H0Z`, fill: "var(--band)" }), svg("path", { d, fill: "none", stroke: document.documentElement.classList.contains("glass") ? "var(--rim)" : "none", "stroke-width": 3 }), ...ball,
+    ...P.map(q => { const [cx, cy] = spot(q.at), on = q.at === next.at; return svg("g", {}, ...(on ? [svg("circle", { class: "ping", cx, cy, r: 9 })] : []), svg("circle", { cx, cy, r: on ? 7 : 5.5, fill: on ? "#FFC23D" : "var(--mark)", stroke: "var(--halo)", "stroke-width": 3 })); }));
+  air();
+}
+
+// THE AIR: clouds, rain, snow, mist or stars move behind the page's top, by the weather of this hour
+let airNow = "";
+function air() {
+  const ok = weatherFits(), now = Date.now(), h = ok && S.weather.hours.filter(h => h[0] <= now && now - h[0] < 2 * HOUR).at(-1), c = h ? h[2] : 0, light = now >= P.rise && now < P.set;
+  const wet = (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95, snow = (c >= 71 && c <= 77) || c === 85 || c === 86, fog = c === 45 || c === 48, clouds = c === 0 ? 0 : c === 1 ? 1 : c === 2 ? 2 : 4, key = [c, light].join();
+  const box = $("air"); box.style.height = $("curve").getBoundingClientRect().bottom + scrollY - 2 + "px";
+  if (key === airNow) return; airNow = key;
+  const r = (a, b) => a + Math.random() * (b - a), many = (n, f) => Array.from({ length: n }, (_, i) => f(i)), bit = (cls, style) => el("i", { className: cls, style });
+  box.replaceChildren(
+    ...(!light && c <= 2 ? [...many(34, () => { const s = r(1.5, 3.5); let x = r(1, 99), y = r(1, 66); if (x < 60 && y < 50) x = r(60, 99); return bit("star", `left:${x}%;top:${y}%;width:${s}px;height:${s}px;animation-duration:${r(2, 6)}s;animation-delay:${-r(0, 6)}s`); }), bit("shoot", "")] : []),
+    ...many(clouds, i => { const w = r(110, 190), t = r(70, 130), n = svg("svg", { class: "cloud", viewBox: "2 4.6 15.8 11", style: `top:${[8, 34, 20, 46][i]}%;width:${w}px;animation-duration:${t}s;animation-delay:${-t * (i + .35) / clouds}s` }, svg("path", { d: G.mid })); return n; }),
+    ...(wet ? many(c <= 57 ? 22 : 46, () => bit("drop", `left:${r(0, 104)}%;height:${c <= 57 ? r(7, 11) : r(14, 24)}px;animation-duration:${c <= 57 ? r(1.3, 2) : r(.7, 1.1)}s;animation-delay:${-r(0, 2)}s`)) : []),
+    ...(snow ? many(36, () => { const s = r(4, 8); return bit("flake", `left:${r(0, 100)}%;width:${s}px;height:${s}px;--sway:${r(-40, 40)}px;animation-duration:${r(7, 13)}s;animation-delay:${-r(0, 13)}s`); }) : []),
+    ...(fog ? many(5, i => bit("mist", `top:${14 + i * 13}%;animation-duration:${r(12, 22)}s;animation-delay:${-r(0, 12)}s`)) : []));
 }
 
 // WEATHER
@@ -125,7 +142,7 @@ function steps() {
   $("week").replaceChildren(...week.map(([d, v]) => el("div", { className: d === dayShown ? "now" : "" }, el("i", { className: v ? "has" : "", style: `height:${Math.max(16, Math.min(1, v / S.goal) * 64)}px` }), sayDay(d, { weekday: "narrow" }))));
   $("week").setAttribute("aria-label", "Last 7 days: " + week.map(([d, v]) => sayDay(d, { weekday: "short" }) + " " + v).join(", "));
 }
-const setSteps = n => { S.steps = Object.fromEntries(Object.entries(S.steps).filter(([d]) => +d > dayShown - 14)); S.steps[dayShown] = Math.min(99999, n); save(); steps(); };
+const setSteps = n => { S.steps = Object.fromEntries(Object.entries(S.steps).filter(([d]) => +d > dayShown - 14)); S.steps[dayShown] = Math.min(99999, n); save(); steps(); $("steps").animate?.([{ transform: "scale(1.14)" }, { transform: "none" }], { duration: calm.matches ? 0 : 350, easing: "ease-out" }); };
 
 // TASKS: an open one waits for the next day, a done one goes. A removed one offers Undo for a few seconds
 let gone = null, goneTimer;
@@ -170,7 +187,7 @@ const openCity = () => { $("cityNote").textContent = ""; $("found").replaceChild
 $("place").onclick = openCity;
 $("color").onclick = () => { S.color = (S.color + 1) % COLORS.length; save(); paint(); curve(); };
 $("temp").onclick = () => { S.unit = S.unit === "C" ? "F" : "C"; save(); weather(); };
-$("addTask").onsubmit = e => { e.preventDefault(); const text = $("task").value.trim(); if (!text) return $("task").focus(); S.tasks.push({ text, done: null }); $("task").value = ""; save(); tasks(); };
+$("addTask").onsubmit = e => { e.preventDefault(); const text = $("task").value.trim(); if (!text) return $("task").focus(); S.tasks.push({ text, done: null }); $("task").value = ""; save(); tasks(); $("tasks").lastChild.classList.add("new"); };
 $("setSteps").onsubmit = e => { e.preventDefault(); const n = number($("stepIn").value); if (n == null) { $("stepIn").setCustomValidity("Enter a number, such as 5400"); $("stepIn").reportValidity(); return; } $("stepIn").value = ""; $("stepIn").blur(); setSteps(n); };
 $("stepIn").oninput = e => e.target.setCustomValidity("");
 $("plus").onclick = () => setSteps((S.steps[dayShown] ?? 0) + 500);
