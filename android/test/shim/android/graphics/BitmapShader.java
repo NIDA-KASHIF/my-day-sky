@@ -1,0 +1,1 @@
+package android.graphics; public class BitmapShader extends Shader { public BitmapShader(Bitmap b, TileMode x, TileMode y) { p = new java.awt.TexturePaint(b.i, new java.awt.Rectangle(b.getWidth(), b.getHeight())); } }

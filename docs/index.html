@@ -44,6 +44,8 @@
       <p class="count"><b id="steps" class="num"></b> <span id="goalText"></span></p>
       <div class="bar"><i id="bar"></i></div>
       <form id="setSteps"><input id="stepIn" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="Steps" aria-label="Today's total steps"><button class="pill">Save</button><button id="plus" class="pill" type="button" aria-label="Add 500 steps">+500</button></form>
+      <button id="counter" class="pill" type="button" hidden>Count my steps automatically</button>
+      <p id="counted" class="soft" hidden>Your phone counts these. Open the app to bring them up to date.</p>
       <div id="week" role="img"></div>
     </section>
     <section aria-labelledby="daysT">
@@ -55,6 +57,7 @@
 <footer class="wrap">
   <p id="estimated" hidden>Some prayer times here are estimates, because the sun sets late or the sky stays light at this time of year.</p>
   <button id="install" class="pill solid" type="button">Install the app</button>
+  <a id="apk" class="pill" href="MyDaySky.apk" download hidden>Android app with widget</a>
   <p>Prayer times are calculated and can differ by a few minutes, so follow your local mosque. Weather by <a href="https://open-meteo.com/">Open-Meteo</a>. Your tasks and steps stay on this device.</p>
 </footer>
 
@@ -80,6 +83,10 @@
   <p><b>Android:</b> in Chrome, open the ⋮ menu, then tap Add to Home screen or Install app.</p>
   <p><b>iPhone or iPad:</b> in Safari, tap Share, then Add to Home Screen.</p>
   <p>If you opened this link inside WhatsApp or Instagram, open it in your browser first.</p>
+</div></dialog>
+<dialog autofocus tabindex="-1" id="widgetBox" aria-labelledby="widgetT"><div class="box">
+  <header><h2 id="widgetT">Add the widget</h2><button class="plain icon close" type="button" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+  <p>Touch and hold an empty place on your Home screen, tap Widgets, then find My Day Sky and drag it out.</p>
 </div></dialog>
 <script src="prayers.js"></script>
 <script src="app.js"></script>

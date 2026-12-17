@@ -1,0 +1,1 @@
+<resources><string name="app">My Day Sky</string><string name="about">Next prayer, weather, steps and tasks</string><style name="App" parent="android:Theme.Material.Light.NoActionBar"><item name="android:windowBackground">@color/sky</item><item name="android:statusBarColor">@android:color/transparent</item></style><color name="sky">#CBE6FF</color></resources>

@@ -20,8 +20,10 @@ const COLORS = [
 // STATE, kept on this device only
 const guess = c => ({ method: { PK: "karachi", IN: "karachi", BD: "karachi", AF: "karachi", SA: "makkah", EG: "egypt", US: "isna", CA: "isna" }[c] || "mwl", hanafi: ["PK", "IN", "BD", "AF"].includes(c) });
 let S = { place: null, method: "karachi", hanafi: true, h12: new Intl.DateTimeFormat([], { hour: "numeric" }).resolvedOptions().hour12 ?? true, unit: "C", goal: 8000, color: 0, steps: {}, tasks: [], weather: null };
-try { S = { ...S, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch {}
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+// In the Android app the data lives with the app, so that the widget shares it
+const APP = window.MyDaySky || null, read = () => { try { return JSON.parse((APP ? APP.load() : localStorage.getItem(KEY)) || "{}"); } catch { return {}; } };
+S = { ...S, ...read() };
+const save = () => { try { APP ? APP.save(JSON.stringify(S)) : localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const place = () => S.place || ISLAMABAD, today = () => dayOf(Date.now(), place().zone);
 const el = (tag, props = {}, ...kids) => { const n = document.createElement(tag); for (const [k, v] of Object.entries(props)) k in n ? (n[k] = v) : n.setAttribute(k, v); n.append(...kids.filter(k => k != null)); return n; };
 const svg = (tag, at, ...kids) => { const n = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in at) n.setAttribute(k, at[k]); n.append(...kids); return n; };
@@ -50,6 +52,7 @@ function paint() {
   for (const [k, v] of Object.entries({ solid: t.ground, rim: t.line, box2: t.box, halo: t.band, ...t, flake: dark ? "#FFFFFF" : t.accent === "#1F2F8F" ? "#FFFFFF" : t.line, moon: dark ? "#EDE3C2" : c.glass ? "#4B3AA6" : t.accent, sunInk: dark ? "#FFC23D" : "#E08A00" })) r.style.setProperty("--" + k, v);
   r.style.colorScheme = dark ? "dark" : "light"; r.classList.toggle("dark", dark); r.classList.toggle("glass", !!c.glass);
   document.querySelector("meta[name=theme-color]").content = c.glass ? (dark ? "#0A3A72" : "#7CC4FF") : t.ground;
+  if (APP) APP.look(c.glass ? (dark ? "#0A3A72" : "#7CC4FF") : t.ground, dark);
   $("color").setAttribute("aria-label", "Change color, now " + c.name);
   $("swatches").replaceChildren(...COLORS.map((c, i) => el("button", { type: "button", "aria-pressed": i === S.color, onclick() { S.color = i; save(); paint(); } }, el("i", { style: "background:" + (c.glass ? "linear-gradient(135deg,#7CC4FF,#BBA6FF,#FF9EC6)" : c.dark ? NIGHT.ground + ";box-shadow:inset 0 0 0 5px " + NIGHT.accent : c.day.accent) }), c.name)));
 }
@@ -142,7 +145,7 @@ function steps() {
   $("week").replaceChildren(...week.map(([d, v]) => el("div", { className: d === dayShown ? "now" : "" }, el("i", { className: v ? "has" : "", style: `height:${Math.max(16, Math.min(1, v / S.goal) * 64)}px` }), sayDay(d, { weekday: "narrow" }))));
   $("week").setAttribute("aria-label", "Last 7 days: " + week.map(([d, v]) => sayDay(d, { weekday: "short" }) + " " + v).join(", "));
 }
-const setSteps = n => { S.steps = Object.fromEntries(Object.entries(S.steps).filter(([d]) => +d > dayShown - 14)); S.steps[dayShown] = Math.min(99999, n); save(); steps(); $("steps").animate?.([{ transform: "scale(1.14)" }, { transform: "none" }], { duration: calm.matches ? 0 : 350, easing: "ease-out" }); };
+const setSteps = n => { S.steps = Object.fromEntries(Object.entries(S.steps).filter(([d]) => +d > dayShown - 14)); S.steps[dayShown] = Math.min(99999, n); save(); if (APP) APP.steps(String(dayShown), S.steps[dayShown]); steps(); $("steps").animate?.([{ transform: "scale(1.14)" }, { transform: "none" }], { duration: calm.matches ? 0 : 350, easing: "ease-out" }); };
 
 // TASKS: an open one waits for the next day, a done one goes. A removed one offers Undo for a few seconds
 let gone = null, goneTimer;
@@ -202,8 +205,19 @@ addEventListener("beforeinstallprompt", e => { e.preventDefault(); offer = e; })
 addEventListener("appinstalled", () => { $("install").hidden = true; });
 $("install").hidden = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 $("install").onclick = async () => { if (!offer) return $("helpBox").showModal(); const o = offer; offer = null; o.prompt(); };
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+if (!APP && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 
+if (APP) {
+  // The Android app: its widget and the phone's step counter in place of the install button
+  const counter = () => { const c = APP.counter(); $("counter").hidden = c !== "ask"; $("counted").hidden = c !== "on"; };
+  $("install").textContent = "Add the widget"; $("install").hidden = false;
+  $("install").onclick = () => { if (!APP.pin()) $("widgetBox").showModal(); };
+  $("counter").onclick = () => APP.allowCounter(); counter();
+  window.mdsSteps = (day, n) => { S.steps[day] = n; if (day === dayShown) steps(); };
+  window.mdsCounter = counter;
+  window.mdsReload = () => { S = { ...S, ...read() }; paint(); all(); load(); counter(); };
+  window.mdsAdd = () => { document.querySelectorAll("dialog[open]").forEach(d => d.close()); $("task").focus(); $("task").scrollIntoView({ block: "center" }); };
+} else if (/Android/i.test(navigator.userAgent)) $("apk").hidden = false;
 paint(); all(); load();
 if (!S.place) openCity();
 darkQ.addEventListener("change", () => { paint(); curve(); });
